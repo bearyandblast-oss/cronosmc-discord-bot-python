@@ -10,9 +10,12 @@ class Moderation(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name="clear", description="Delete recent messages")
-    @app_commands.describe(amount="Number of messages to delete (1-100)")
+    @app_commands.describe(amount="Numero di messaggi da eliminare (1-100)")
     @app_commands.checks.has_permissions(manage_messages=True)
-    @app_commands.checks.bot_has_permissions(manage_messages=True)
+    @app_commands.checks.bot_has_permissions(
+        manage_messages=True,
+        read_message_history=True,
+    )
     async def clear(self, interaction: discord.Interaction, amount: app_commands.Range[int, 1, 100]) -> None:
         if interaction.channel is None or not isinstance(
             interaction.channel,
@@ -24,17 +27,24 @@ class Moderation(commands.Cog):
             )
             return
 
+        await interaction.response.defer(ephemeral=True)
         deleted = await interaction.channel.purge(limit=amount)
-        await interaction.response.send_message(
-            f"Deleted **{len(deleted)}** message{'s' if len(deleted) != 1 else ''}.",
+        embed = discord.Embed(
+            title="🧹 Pulizia completata",
+            description=f"Eliminati **{len(deleted)}** messaggi.",
+            color=discord.Color.green(),
+        )
+        embed.set_footer(text=f"Richiesta da {interaction.user.display_name} • CronosMC Moderation")
+        await interaction.followup.send(
+            embed=embed,
             ephemeral=True,
         )
 
     @app_commands.command(name="timeout", description="Temporarily timeout a member")
     @app_commands.describe(
-        member="Member to timeout",
-        minutes="Timeout duration in minutes (1-10080)",
-        reason="Reason for the timeout",
+        member="Membro a cui applicare il timeout",
+        minutes="Durata in minuti (1-10080)",
+        reason="Motivo del timeout",
     )
     @app_commands.checks.has_permissions(moderate_members=True)
     @app_commands.checks.bot_has_permissions(moderate_members=True)
@@ -61,8 +71,16 @@ class Moderation(commands.Cog):
             return
 
         await member.timeout(timedelta(minutes=minutes), reason=reason)
+        embed = discord.Embed(
+            title="⏳ Timeout applicato",
+            description=f"{member.mention} è stato messo in timeout.",
+            color=discord.Color.orange(),
+        )
+        embed.add_field(name="Durata", value=f"**{minutes}** minuti", inline=True)
+        embed.add_field(name="Motivo", value=reason, inline=True)
+        embed.set_footer(text=f"Moderatore: {interaction.user.display_name}")
         await interaction.response.send_message(
-            f"Timed out **{member}** for **{minutes}** minute{'s' if minutes != 1 else ''}.",
+            embed=embed,
             ephemeral=True,
         )
 
