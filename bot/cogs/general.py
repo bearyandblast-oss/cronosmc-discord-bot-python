@@ -10,25 +10,26 @@ class General(commands.Cog):
 
     @app_commands.command(name="ping", description="Check the bot latency")
     async def ping(self, interaction: discord.Interaction) -> None:
-        await interaction.response.send_message(
-            embed=discord.Embed(
-                title="Pong!",
-                description=f"WebSocket latency: **{round(self.bot.latency * 1000)} ms**",
-                color=discord.Color.blurple(),
-            )
+        embed = discord.Embed(
+            title="🏓 CronosMC • Pong!",
+            description=f"Connessione attiva · **{round(self.bot.latency * 1000)} ms**",
+            color=discord.Color.blurple(),
         )
+        embed.set_footer(text="CronosMC Network")
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="botinfo", description="Show information about the bot")
     async def botinfo(self, interaction: discord.Interaction) -> None:
         embed = discord.Embed(
-            title="CronosMC Bot",
-            description="A modern Python Discord bot for the CronosMC community.",
+            title="✨ CronosMC • Il Bot",
+            description="Il tuo punto di riferimento per la community CronosMC.",
             color=discord.Color.blurple(),
         )
-        embed.add_field(name="Python", value=platform.python_version(), inline=True)
-        embed.add_field(name="discord.py", value=discord.__version__, inline=True)
-        embed.add_field(name="Servers", value=str(len(self.bot.guilds)), inline=True)
+        embed.add_field(name="🐍 Python", value=platform.python_version(), inline=True)
+        embed.add_field(name="⚙️ discord.py", value=discord.__version__, inline=True)
+        embed.add_field(name="🌐 Server", value=str(len(self.bot.guilds)), inline=True)
         embed.set_thumbnail(url=self.bot.user.display_avatar.url)
+        embed.set_footer(text="Survival • Lifesteal • Community")
         await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="serverinfo", description="Show information about this server")
@@ -42,15 +43,20 @@ class General(commands.Cog):
             return
 
         embed = discord.Embed(
-            title=guild.name,
+            title=f"🏰 {guild.name}",
             description=guild.description or "No server description.",
             color=discord.Color.green(),
         )
-        embed.add_field(name="Members", value=str(guild.member_count), inline=True)
-        embed.add_field(name="Channels", value=str(len(guild.channels)), inline=True)
-        embed.add_field(name="Roles", value=str(len(guild.roles)), inline=True)
-        embed.add_field(name="Owner", value=guild.owner.mention if guild.owner else "Unknown", inline=True)
+        embed.add_field(name="👥 Membri", value=str(guild.member_count), inline=True)
+        embed.add_field(name="💬 Canali", value=str(len(guild.channels)), inline=True)
+        embed.add_field(name="🎭 Ruoli", value=str(len(guild.roles)), inline=True)
+        embed.add_field(
+            name="👑 Owner",
+            value=guild.owner.mention if guild.owner else "Non disponibile",
+            inline=True,
+        )
         embed.set_thumbnail(url=guild.icon.url if guild.icon else None)
+        embed.set_footer(text="CronosMC Network")
         await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="poll", description="Create a quick two-option poll")
@@ -67,13 +73,13 @@ class General(commands.Cog):
         option2: str,
     ) -> None:
         embed = discord.Embed(
-            title="Poll",
-            description=f"**{question}**",
+            title="🗳️ Sondaggio CronosMC",
+            description=f"### {question}",
             color=discord.Color.gold(),
         )
-        embed.add_field(name="1\u20e3", value=option1, inline=False)
-        embed.add_field(name="2\u20e3", value=option2, inline=False)
-        embed.set_footer(text=f"Poll by {interaction.user.display_name}")
+        embed.add_field(name="1️⃣ Prima scelta", value=option1, inline=False)
+        embed.add_field(name="2️⃣ Seconda scelta", value=option2, inline=False)
+        embed.set_footer(text=f"Sondaggio creato da {interaction.user.display_name} • Vota con una reazione")
         await interaction.response.send_message(embed=embed)
         message = await interaction.original_response()
         await message.add_reaction("\u0031\u20e3")

@@ -22,14 +22,29 @@ class CronosMCBot(commands.Bot):
     async def setup_hook(self) -> None:
         await self.load_extension("bot.cogs.general")
         await self.load_extension("bot.cogs.moderation")
+        await self.load_extension("bot.cogs.server_setup")
+        await self.load_extension("bot.cogs.tickets")
 
         guild_id = os.getenv("DISCORD_GUILD_ID")
         if guild_id:
             guild = discord.Object(id=int(guild_id))
             self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
+            synced_commands = await self.tree.sync(guild=guild)
+            logging.info(
+                "Synced %d application commands to guild %s",
+                len(synced_commands),
+                guild_id,
+            )
         else:
-            await self.tree.sync()
+            synced_commands = await self.tree.sync()
+            logging.info(
+                "Synced %d global application commands",
+                len(synced_commands),
+            )
+            logging.warning(
+                "Global slash commands can take up to one hour to appear; "
+                "set DISCORD_GUILD_ID for immediate guild sync."
+            )
 
     async def on_ready(self) -> None:
         status_text = os.getenv("BOT_STATUS", "CronosMC")
@@ -47,19 +62,26 @@ class CronosMCBot(commands.Bot):
         error: discord.app_commands.AppCommandError,
     ) -> None:
         if isinstance(error, discord.app_commands.MissingPermissions):
-            message = "You do not have permission to use this command."
+            message = "Non hai i permessi necessari per usare questo comando."
         elif isinstance(error, discord.app_commands.BotMissingPermissions):
-            message = "I do not have the required permissions for this command."
+            message = "Al bot manca un permesso necessario per completare il comando."
         elif isinstance(error, discord.app_commands.CommandOnCooldown):
-            message = f"Please wait {error.retry_after:.1f} seconds."
+            message = f"Aspetta ancora **{error.retry_after:.1f} secondi** prima di riprovare."
         else:
             logging.exception("Unhandled application command error", exc_info=error)
-            message = "An unexpected error occurred."
+            message = "Si è verificato un errore imprevisto. Riprova più tardi."
+
+        embed = discord.Embed(
+            title="⚠️ Comando non completato",
+            description=message,
+            color=discord.Color.red(),
+        )
+        embed.set_footer(text="CronosMC • Se il problema continua, contatta lo staff.")
 
         if interaction.response.is_done():
-            await interaction.followup.send(message, ephemeral=True)
+            await interaction.followup.send(embed=embed, ephemeral=True)
         else:
-            await interaction.response.send_message(message, ephemeral=True)
+            await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
 async def main() -> None:
