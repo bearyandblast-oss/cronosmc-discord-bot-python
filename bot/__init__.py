@@ -1,0 +1,1 @@
+"""CronosMC Discord bot package."""
